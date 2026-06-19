@@ -27,6 +27,21 @@
   letter-spacing: -0.01em;
   color: var(--ink);
 }
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+/* the header bar is amber in both themes, so pin the toggle to black-on-white for contrast */
+.theme-toggle {
+  white-space: nowrap;
+  padding: 0.4rem 0.7rem;
+  background: var(--white);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.theme-toggle:hover { filter: brightness(0.95); }
 
 .main-nav ul {
   list-style: none;

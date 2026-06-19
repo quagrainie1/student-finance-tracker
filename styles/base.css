@@ -24,6 +24,11 @@
   --accent:    var(--ink);
   --accent-bg: var(--amber);
 
+  /* button tokens so the dark theme can recolour them in one place */
+  --btn-bg:     var(--ink);
+  --btn-fg:     var(--white);
+  --btn-border: var(--ink);
+
   --radius:    14px;
   --radius-sm: 9px;
   --gap:       1rem;
@@ -31,6 +36,27 @@
   --focus:     3px solid var(--ink);
 
   --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* dark theme — warm charcoal surfaces, cream text, the same amber accent.
+   Kept high-contrast: cream text on the dark brown is well past AA. */
+:root[data-theme="dark"] {
+  --bg:        #211b16;
+  --surface:   #2c2520;
+  --surface-2: #38302a;
+  --text:      #f7eee0;
+  --text-soft: #cdbfae;
+  --border:    #4a4039;
+  --accent:    #ffd778;
+  --accent-bg: #f2a900;
+  --shadow:    0 2px 10px rgba(0, 0, 0, 0.35);
+  --focus:     3px solid #ffd778;
+  --good:      #7bd07f;
+  --bad:       #ff8077;
+  /* black-on-amber buttons would disappear in dark mode, so make them amber-on-dark */
+  --btn-bg:     var(--amber);
+  --btn-fg:     #211b16;
+  --btn-border: var(--amber);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -44,6 +70,7 @@ body {
   line-height: 1.55;
   color: var(--text);
   background: var(--bg);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 h1, h2, h3 { line-height: 1.2; font-weight: 700; }

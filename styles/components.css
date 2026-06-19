@@ -8,26 +8,27 @@ button,
   font: inherit;
   font-weight: 600;
   cursor: pointer;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--btn-border);
   border-radius: var(--radius-sm);
   padding: 0.5rem 0.9rem;
-  background: var(--ink);
-  color: var(--white);
-  transition: transform 0.08s ease, background 0.15s ease;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  transition: transform 0.08s ease, filter 0.15s ease, background 0.15s ease;
 }
 button:hover,
-.btn:hover { background: var(--ink-soft); }
+.btn:hover { filter: brightness(0.9); }
 button:active { transform: translateY(1px); }
 
 button.secondary,
 .btn.secondary {
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
+  border-color: var(--border);
 }
-button.secondary:hover { background: rgba(27, 23, 20, 0.08); }
+button.secondary:hover { background: rgba(127, 127, 127, 0.14); filter: none; }
 
-button.danger { background: var(--bad); border-color: var(--bad); }
-button.danger:hover { background: #8f1e17; }
+button.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+:root[data-theme="dark"] button.danger { color: #211b16; }
 
 /* ---------- stat cards ---------- */
 .stat-card {
@@ -151,8 +152,8 @@ label { font-weight: 600; display: block; margin-bottom: 0.25rem; }
 }
 .chip-remove {
   border: none;
-  background: var(--ink);
-  color: var(--white);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   border-radius: 999px;
   width: 1.5rem; height: 1.5rem;
   padding: 0;
@@ -217,12 +218,12 @@ mark {
 .th-sort {
   background: none;
   border: none;
-  color: var(--ink);
+  color: var(--text);
   padding: 0.2rem 0;
   font-weight: 800;
   cursor: pointer;
 }
-.th-sort:hover { background: none; text-decoration: underline; }
+.th-sort:hover { background: none; filter: none; text-decoration: underline; }
 
 /* ---------- records table (tablet + desktop) ---------- */
 .records-table {

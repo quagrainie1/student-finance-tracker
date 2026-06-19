@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Student Finance Tracker</title>
   <meta name="description" content="A small accessible app for tracking student spending, budgets and transactions.">
+  <!-- set the saved theme before the CSS paints so there's no light/dark flash -->
+  <script>
+    try {
+      var s = JSON.parse(localStorage.getItem("sft:settings") || "{}");
+      if (s.theme) document.documentElement.dataset.theme = s.theme;
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" href="styles/layout.css">
   <link rel="stylesheet" href="styles/components.css">
@@ -16,15 +23,20 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <p class="brand"><span aria-hidden="true">₵</span> Finance Tracker</p>
-      <nav class="main-nav" aria-label="Primary">
-        <ul>
-          <li><a href="#about" data-view="about">About</a></li>
-          <li><a href="#dashboard" data-view="dashboard" aria-current="page">Dashboard</a></li>
-          <li><a href="#records" data-view="records">Records</a></li>
-          <li><a href="#add" data-view="add">Add / Edit</a></li>
-          <li><a href="#settings" data-view="settings">Settings</a></li>
-        </ul>
-      </nav>
+      <div class="header-right">
+        <nav class="main-nav" aria-label="Primary">
+          <ul>
+            <li><a href="#about" data-view="about">About</a></li>
+            <li><a href="#dashboard" data-view="dashboard" aria-current="page">Dashboard</a></li>
+            <li><a href="#records" data-view="records">Records</a></li>
+            <li><a href="#add" data-view="add">Add / Edit</a></li>
+            <li><a href="#settings" data-view="settings">Settings</a></li>
+          </ul>
+        </nav>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false">
+          <span aria-hidden="true">🌙</span> <span data-theme-label>Dark</span>
+        </button>
+      </div>
     </div>
   </header>
 

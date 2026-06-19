@@ -625,10 +625,30 @@ function initSettings() {
   });
 }
 
+/* ------------------------------------------------------------------ theme */
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const btn = document.querySelector("[data-theme-toggle]");
+  const label = document.querySelector("[data-theme-label]");
+  if (btn) btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+  if (label) label.textContent = theme === "dark" ? "Light" : "Dark";
+}
+
+function initTheme() {
+  applyTheme(state.getSettings().theme || "light");
+  document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+    const next = (state.getSettings().theme === "dark") ? "light" : "dark";
+    state.updateSettings({ theme: next });
+    applyTheme(next);
+  });
+}
+
 /* ------------------------------------------------------------------ boot */
 
 function init() {
   state.init();
+  initTheme();
   initNav();
   initForm();
   initRecords();
