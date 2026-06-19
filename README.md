@@ -10,6 +10,8 @@ Built with plain HTML, CSS and JavaScript (ES modules). No frameworks.
 
 **Chosen theme:** Student Finance Tracker (Theme 1).
 
+**Youtube Demo URL:** https://youtu.be/Rd8bzdZJS_A?si=nRU00R-AFcP806kk
+
 ## Features
 
 - Add, edit and delete transactions. Each one has a description, amount, category and date,
