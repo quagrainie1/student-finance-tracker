@@ -33,6 +33,7 @@
     } from "./scripts/validators.js";
     import { compileRegex, highlight, recordMatches } from "./scripts/search.js";
     import { validateImport } from "./scripts/storage.js";
+    import { summary, topCategory, lastNDays, monthTotal, capStatus } from "./scripts/stats.js";
 
     const results = [];
     function check(group, name, condition) {
@@ -121,6 +122,25 @@
     check("Import", "rejects a bad date", !validateImport([
       { description: "Bus", amount: 45, category: "Transport", date: "not-a-date" }
     ]).valid);
+
+    /* ---- stats ---- */
+    const sample = [
+      { description: "a", amount: 10, category: "Food", date: "2026-06-19" },
+      { description: "b", amount: 5,  category: "Food", date: "2026-06-18" },
+      { description: "c", amount: 40, category: "Transport", date: "2026-06-01" },
+    ];
+    check("Stats", "counts records", summary(sample).count === 3);
+    check("Stats", "sums the amounts", summary(sample).total === 55);
+    check("Stats", "top category is by money spent (Transport)", topCategory(sample) === "Transport");
+    check("Stats", "lastNDays returns 7 buckets", lastNDays(sample, 7, new Date("2026-06-19T12:00:00")).length === 7);
+    check("Stats", "lastNDays puts today's spend in the last bucket", (() => {
+      const days = lastNDays(sample, 7, new Date("2026-06-19T12:00:00"));
+      return days[days.length - 1].total === 10;
+    })());
+    check("Stats", "monthTotal only counts this month", monthTotal(sample, new Date("2026-06-19T12:00:00")) === 55);
+    check("Cap", "no cap when zero", capStatus(55, 0).state === "none");
+    check("Cap", "under budget is polite", (() => { const c = capStatus(55, 100); return c.state === "under" && c.urgent === false; })());
+    check("Cap", "over budget is assertive", (() => { const c = capStatus(120, 100); return c.state === "over" && c.urgent === true; })());
 
     /* ---- render ---- */
     const groups = {};

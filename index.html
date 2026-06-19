@@ -67,9 +67,20 @@
       <h3>Last 7 days</h3>
       <div class="chart" data-chart aria-hidden="true"></div>
       <p class="chart-caption" data-chart-caption>No spending recorded in the last 7 days.</p>
+      <ul class="sr-only" data-chart-table aria-label="Spending per day for the last 7 days"></ul>
 
       <h3>Monthly cap</h3>
-      <p class="cap-status" data-cap-status role="status" aria-live="polite">No cap set.</p>
+      <form class="cap-form" data-cap-form>
+        <div class="field">
+          <label for="cap-input">Cap for this month</label>
+          <input type="text" id="cap-input" name="cap" inputmode="decimal"
+                 autocomplete="off" aria-describedby="cap-hint cap-error">
+          <p id="cap-hint" class="field-hint">Set 0 to remove the cap.</p>
+          <p id="cap-error" class="field-error" role="alert"></p>
+        </div>
+        <button type="submit">Set cap</button>
+      </form>
+      <p class="cap-status" data-cap-status role="status" aria-live="polite">No monthly cap set.</p>
     </section>
 
     <!-- RECORDS -->

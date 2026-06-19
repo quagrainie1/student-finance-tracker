@@ -4,9 +4,10 @@
 
 import {
   validateRecord, validateDescription, validateAmount, validateDate, validateCategory,
-  duplicateWordWarning, collapseSpaces,
+  duplicateWordWarning, collapseSpaces, patterns,
 } from "./validators.js";
 import * as state from "./state.js";
+import * as stats from "./stats.js";
 import { compileRegex, highlight, recordMatches } from "./search.js";
 
 /* ------------------------------------------------------------------ navigation */
@@ -144,6 +145,97 @@ function renderRecords() {
     </table>`;
 }
 
+/* ------------------------------------------------------------------ dashboard */
+
+function refreshDashboard() {
+  const records = state.getRecords();
+  const { count, total, topCategory } = stats.summary(records);
+
+  const set = (key, value) => {
+    const el = document.querySelector(`[data-stat="${key}"]`);
+    if (el) el.textContent = value;
+  };
+  set("count", String(count));
+  set("total", count ? formatMoney(total) : "—");
+  set("top", topCategory || "—");
+
+  renderChart(records);
+  refreshCap(records);
+}
+
+function renderChart(records) {
+  const chart = document.querySelector("[data-chart]");
+  const caption = document.querySelector("[data-chart-caption]");
+  const table = document.querySelector("[data-chart-table]");
+  if (!chart) return;
+
+  const days = stats.lastNDays(records);
+  const weekTotal = days.reduce((s, d) => s + d.total, 0);
+  const max = Math.max(1, ...days.map((d) => d.total));
+
+  chart.innerHTML = days.map((d) => {
+    const pct = Math.round((d.total / max) * 100);
+    return `<div class="bar-col">
+      <div class="bar" style="--h:${pct}%" title="${d.label}: ${formatMoney(d.total)}"></div>
+      <span class="bar-label">${d.label[0]}</span>
+    </div>`;
+  }).join("");
+
+  // screen-reader equivalent of the bar chart
+  if (table) {
+    table.innerHTML = days.map((d) => `<li>${d.label} ${d.date}: ${formatMoney(d.total)}</li>`).join("");
+  }
+  if (caption) {
+    caption.textContent = weekTotal > 0
+      ? `Spent ${formatMoney(weekTotal)} over the last 7 days.`
+      : "No spending recorded in the last 7 days.";
+  }
+}
+
+function refreshCap(records) {
+  const { monthlyCap } = state.getSettings();
+  const spent = stats.monthTotal(records);
+  const status = stats.capStatus(spent, monthlyCap);
+  const el = document.querySelector("[data-cap-status]");
+  if (!el) return;
+  el.textContent = status.message;
+  el.classList.toggle("over", status.state === "over");
+  // polite while under budget, assertive once it's been exceeded so it interrupts
+  if (status.urgent) {
+    el.setAttribute("role", "alert");
+    el.setAttribute("aria-live", "assertive");
+  } else {
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+  }
+}
+
+function initDashboard() {
+  const form = document.querySelector("[data-cap-form]");
+  if (!form) return;
+
+  // prefill with any saved cap
+  const { monthlyCap } = state.getSettings();
+  if (monthlyCap > 0) document.getElementById("cap-input").value = monthlyCap;
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("cap-input");
+    const errorEl = document.getElementById("cap-error");
+    const value = input.value.trim();
+    // cap may be 0 (clears it), so we can't reuse validateAmount which needs > 0
+    if (!patterns.amount.test(value)) {
+      errorEl.textContent = "Use a number like 0 or 400.";
+      input.setAttribute("aria-invalid", "true");
+      return;
+    }
+    errorEl.textContent = "";
+    input.removeAttribute("aria-invalid");
+    state.updateSettings({ monthlyCap: Number(value) });
+    refreshCap(state.getRecords());
+  });
+}
+
 /* ------------------------------------------------------------------ form (add / edit) */
 
 const FIELDS = ["description", "amount", "date", "category"];
@@ -241,6 +333,7 @@ function initForm() {
     }
     resetForm(form);
     renderRecords();
+    refreshDashboard();
   });
 
   form.querySelector("[data-form-reset]")?.addEventListener("click", () => {
@@ -268,6 +361,7 @@ function initRecords() {
       if (rec && confirm(`Delete "${rec.description}"? This can't be undone.`)) {
         state.deleteRecord(rec.id);
         renderRecords();
+        refreshDashboard();
         announceRow(`Deleted "${rec.description}".`);
       }
     }
@@ -324,6 +418,7 @@ async function loadSeed() {
     if (state.getRecords().length && !confirm("Replace the current records with the sample data?")) return;
     state.replaceAll(list);
     renderRecords();
+    refreshDashboard();
     announceRow(`Loaded ${list.length} sample records.`);
   } catch (err) {
     if (status) status.textContent = "Sorry, the sample data couldn't be loaded.";
@@ -337,8 +432,10 @@ function init() {
   initNav();
   initForm();
   initRecords();
+  initDashboard();
   syncSortControls();
   renderRecords();
+  refreshDashboard();
 }
 
 if (document.readyState === "loading") {
