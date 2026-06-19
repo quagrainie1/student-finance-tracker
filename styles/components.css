@@ -1,0 +1,94 @@
+/* components.css — the reusable bits: cards, buttons, forms, table, chart, search.
+   Filled out as the milestones progress (cards/buttons in M2, forms in M3,
+   table/search in M4, chart in M5). */
+
+/* ---------- buttons ---------- */
+button,
+.btn {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.9rem;
+  background: var(--ink);
+  color: var(--white);
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+button:hover,
+.btn:hover { background: var(--ink-soft); }
+button:active { transform: translateY(1px); }
+
+button.secondary,
+.btn.secondary {
+  background: transparent;
+  color: var(--ink);
+}
+button.secondary:hover { background: rgba(27, 23, 20, 0.08); }
+
+button.danger { background: var(--bad); border-color: var(--bad); }
+button.danger:hover { background: #8f1e17; }
+
+/* ---------- stat cards ---------- */
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1rem 1.1rem;
+}
+.stat-card h3 { margin: 0 0 0.25rem; font-size: 0.95rem; color: var(--text-soft); }
+.stat-value { margin: 0; font-size: 1.9rem; font-weight: 800; }
+
+/* ---------- form fields ---------- */
+.field-hint { font-size: 0.9rem; color: var(--text-soft); margin: 0.2rem 0 0; }
+.field-error {
+  font-size: 0.9rem;
+  color: var(--bad);
+  font-weight: 600;
+  margin: 0.2rem 0 0;
+  min-height: 1.1em;          /* reserve space so the layout doesn't jump */
+}
+input, select, textarea {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.65rem;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--ink); }
+input[aria-invalid="true"] { border-color: var(--bad); }
+label { font-weight: 600; display: block; margin-bottom: 0.25rem; }
+
+.search-options label { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 600; }
+.search-options input[type="checkbox"] { width: auto; }
+.search-options select, .search-options button { width: auto; }
+
+.result-count { font-size: 0.95rem; color: var(--text-soft); min-height: 1.2em; margin: 0 0 0.75rem; }
+
+/* ---------- chart (last 7 days) ---------- */
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  height: 120px;
+  padding: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.chart-caption { font-size: 0.9rem; color: var(--text-soft); }
+
+/* ---------- empty state ---------- */
+.empty-state {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--text-soft);
+}
+
+.contact-list { padding-left: 1.1rem; }

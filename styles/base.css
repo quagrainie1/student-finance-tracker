@@ -1,0 +1,92 @@
+/* base.css — reset, design tokens, typography, colour palette.
+   Warm & friendly: cream/amber backgrounds, black text and accents. */
+
+:root {
+  /* warm palette */
+  --cream:      #fdf6ec;
+  --cream-deep: #f6e9d4;
+  --amber:      #f2a900;
+  --amber-soft: #ffd778;
+  --ink:        #1b1714;   /* near-black, used for text + accents */
+  --ink-soft:   #4a423b;
+  --line:       #e3d4ba;
+  --white:      #fffdf9;
+  --good:       #2e7d32;
+  --bad:        #b3261e;
+
+  /* surface tokens (swapped by the dark theme in M7) */
+  --bg:        var(--cream);
+  --surface:   var(--white);
+  --surface-2: var(--cream-deep);
+  --text:      var(--ink);
+  --text-soft: var(--ink-soft);
+  --border:    var(--line);
+  --accent:    var(--ink);
+  --accent-bg: var(--amber);
+
+  --radius:    14px;
+  --radius-sm: 9px;
+  --gap:       1rem;
+  --shadow:    0 2px 10px rgba(27, 23, 20, 0.08);
+  --focus:     3px solid var(--ink);
+
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1.0625rem;   /* a touch larger for the friendly feel */
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+}
+
+h1, h2, h3 { line-height: 1.2; font-weight: 700; }
+h2 { font-size: 1.6rem; margin: 0 0 0.75rem; }
+h3 { font-size: 1.15rem; margin: 1.25rem 0 0.5rem; }
+
+p { margin: 0 0 0.75rem; }
+
+a { color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 2px; }
+a:hover { text-decoration: none; }
+
+img { max-width: 100%; height: auto; }
+
+/* one consistent, very visible focus style everywhere */
+:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* skip link — hidden until focused */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  background: var(--ink);
+  color: var(--white);
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  z-index: 100;
+  transition: top 0.18s ease;
+}
+.skip-link:focus { top: 0.5rem; }
+
+/* screen-reader-only helper */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

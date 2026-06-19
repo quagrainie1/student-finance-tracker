@@ -1,0 +1,125 @@
+/* layout.css — landmarks, nav, page width, the responsive grid.
+   Mobile-first: the base rules are the phone layout, media queries open it up. */
+
+.wrap {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* ---------- header + nav ---------- */
+.site-header {
+  background: var(--accent-bg);
+  border-bottom: 3px solid var(--ink);
+}
+.header-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.brand {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.main-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;          /* scroll sideways if it's tight on a small phone */
+  -webkit-overflow-scrolling: touch;
+}
+.main-nav a {
+  display: block;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.main-nav a:hover { background: rgba(27, 23, 20, 0.10); }
+.main-nav a[aria-current="page"] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* ---------- main ---------- */
+main { padding-top: 1.5rem; padding-bottom: 3rem; }
+main:focus { outline: none; }   /* it's a focus target, but we don't want a ring on the whole page */
+
+.view { animation: fade-in 0.22s ease; }
+.view[hidden] { display: none; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- dashboard grid ---------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap);
+  margin-bottom: 1rem;
+}
+
+/* ---------- records toolbar ---------- */
+.records-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  margin-bottom: 1rem;
+}
+.search-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ---------- footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  padding: 1.25rem 0;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
+/* ============ breakpoints ============ */
+
+/* ~360px and up: small phones get a touch more breathing room */
+@media (min-width: 360px) {
+  .wrap { padding: 0 1.15rem; }
+}
+
+/* ~768px tablet: header goes to a row, dashboard stats sit side by side */
+@media (min-width: 768px) {
+  .header-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stat-grid { grid-template-columns: repeat(3, 1fr); }
+  .records-toolbar {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .search-box { flex: 1; max-width: 26rem; }
+}
+
+/* ~1024px desktop: a bit more max width and larger headings */
+@media (min-width: 1024px) {
+  h2 { font-size: 1.85rem; }
+  main { padding-top: 2rem; }
+}
