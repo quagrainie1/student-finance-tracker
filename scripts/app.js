@@ -1,11 +1,13 @@
 // app.js
-// The controller. It wires the page together: navigation between sections and the
-// add/edit form. State, rendering and search get plugged in over the next milestones.
+// The controller. Wires navigation, the add/edit form, and the records table together,
+// and pulls data through the state module. Search + sorting live here too.
 
 import {
-  validateDescription, validateAmount, validateDate, validateCategory,
-  duplicateWordWarning, validateRecord, collapseSpaces,
+  validateRecord, validateDescription, validateAmount, validateDate, validateCategory,
+  duplicateWordWarning, collapseSpaces,
 } from "./validators.js";
+import * as state from "./state.js";
+import { compileRegex, highlight, recordMatches } from "./search.js";
 
 /* ------------------------------------------------------------------ navigation */
 
@@ -13,43 +15,143 @@ const VIEWS = ["about", "dashboard", "records", "add", "settings"];
 
 function showView(id) {
   if (!VIEWS.includes(id)) id = "dashboard";
-
-  document.querySelectorAll(".view").forEach((section) => {
-    section.hidden = section.id !== id;
-  });
-
-  // mark the matching nav link as current
+  document.querySelectorAll(".view").forEach((s) => { s.hidden = s.id !== id; });
   document.querySelectorAll(".main-nav a[data-view]").forEach((link) => {
     if (link.dataset.view === id) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
-
-  // move focus to the heading so keyboard / screen-reader users land in the new section
   const heading = document.getElementById(`${id}-h`);
-  if (heading) {
-    heading.setAttribute("tabindex", "-1");
-    heading.focus();
-  }
+  if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus(); }
 }
 
 function initNav() {
-  // any link with data-view (nav + footer) switches the section
   document.querySelectorAll("a[data-view]").forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
-      const id = link.dataset.view;
-      history.replaceState(null, "", `#${id}`);
-      showView(id);
+      history.replaceState(null, "", `#${link.dataset.view}`);
+      showView(link.dataset.view);
     });
   });
-
   const startId = location.hash.replace("#", "");
   showView(VIEWS.includes(startId) ? startId : "dashboard");
 }
 
-/* ------------------------------------------------------------------ the form */
+/* ------------------------------------------------------------------ money helper */
 
-// show or clear the error message for one field, and set aria-invalid on the input
+function formatMoney(amount) {
+  const { baseCurrency } = state.getSettings();
+  try {
+    return new Intl.NumberFormat(undefined, { style: "currency", currency: baseCurrency })
+      .format(Number(amount));
+  } catch {
+    return `${baseCurrency} ${Number(amount).toFixed(2)}`;
+  }
+}
+
+/* ------------------------------------------------------------------ search + sort state */
+
+const sort = { key: "date", dir: "desc" };
+
+function compareRecords(a, b) {
+  let cmp;
+  if (sort.key === "amount") cmp = Number(a.amount) - Number(b.amount);
+  else if (sort.key === "description") cmp = a.description.localeCompare(b.description);
+  else cmp = a.date.localeCompare(b.date);   // ISO dates sort fine as strings
+  return sort.dir === "asc" ? cmp : -cmp;
+}
+
+function currentRegex() {
+  const input = document.getElementById("search");
+  const ci = document.getElementById("search-ci");
+  const flags = ci && ci.checked ? "i" : "";
+  return compileRegex(input ? input.value.trim() : "", flags);
+}
+
+/* ------------------------------------------------------------------ render records */
+
+function ariaSortFor(key) {
+  if (sort.key !== key) return "none";
+  return sort.dir === "asc" ? "ascending" : "descending";
+}
+
+function renderRecords() {
+  const container = document.querySelector("[data-records]");
+  const emptyEl = document.querySelector("[data-empty]");
+  const countEl = document.querySelector("[data-result-count]");
+  const searchError = document.getElementById("search-error");
+  if (!container) return;
+
+  const all = state.getRecords();
+  const searchText = (document.getElementById("search")?.value || "").trim();
+
+  // a non-empty search box that won't compile = invalid pattern -> tell the user, show nothing new
+  let re = null;
+  if (searchText) {
+    re = currentRegex();
+    if (searchError) searchError.textContent = re ? "" : "That isn't a valid regular expression yet.";
+  } else if (searchError) {
+    searchError.textContent = "";
+  }
+
+  const rows = all.filter((r) => recordMatches(r, re)).sort(compareRecords);
+
+  // keep the dashboard / count messaging honest
+  if (countEl) {
+    if (all.length === 0) countEl.textContent = "";
+    else if (searchText) countEl.textContent = `${rows.length} of ${all.length} match.`;
+    else countEl.textContent = `${all.length} record${all.length === 1 ? "" : "s"}.`;
+  }
+
+  if (all.length === 0) {
+    container.innerHTML = "";
+    if (emptyEl) emptyEl.hidden = false;
+    return;
+  }
+  if (emptyEl) emptyEl.hidden = true;
+
+  const sortableTh = (key, label) =>
+    `<th scope="col" aria-sort="${ariaSortFor(key)}">
+       <button type="button" class="th-sort" data-sort="${key}">
+         ${label} <span aria-hidden="true">${sort.key === key ? (sort.dir === "asc" ? "▲" : "▼") : "↕"}</span>
+       </button>
+     </th>`;
+
+  // header order has to line up with the cell order below
+  const head =
+    sortableTh("description", "Description") +
+    sortableTh("amount", "Amount") +
+    `<th scope="col">Category</th>` +
+    sortableTh("date", "Date") +
+    `<th scope="col">Actions</th>`;
+
+  const body = rows.map((r) => `
+    <tr>
+      <td data-label="Description">${highlight(r.description, re)}</td>
+      <td data-label="Amount" class="num">${formatMoney(r.amount)}</td>
+      <td data-label="Category">${highlight(r.category, re)}</td>
+      <td data-label="Date">${r.date}</td>
+      <td data-label="Actions" class="row-actions">
+        <button type="button" class="secondary" data-edit="${r.id}">Edit</button>
+        <button type="button" class="danger" data-delete="${r.id}">Delete</button>
+      </td>
+    </tr>`).join("");
+
+  container.innerHTML = `
+    <table class="records-table">
+      <caption class="sr-only">Transactions, sortable by description, amount and date</caption>
+      <thead><tr>${head}</tr></thead>
+      <tbody>${body}</tbody>
+    </table>`;
+}
+
+/* ------------------------------------------------------------------ form (add / edit) */
+
+const FIELDS = ["description", "amount", "date", "category"];
+const fieldValidators = {
+  description: validateDescription, amount: validateAmount,
+  date: validateDate, category: validateCategory,
+};
+
 function setFieldError(name, message) {
   const input = document.getElementById(`f-${name}`);
   const errorEl = document.getElementById(`f-${name}-error`);
@@ -59,35 +161,16 @@ function setFieldError(name, message) {
   else input.removeAttribute("aria-invalid");
 }
 
-const fieldValidators = {
-  description: validateDescription,
-  amount: validateAmount,
-  date: validateDate,
-  category: validateCategory,
-};
-
-function validateField(name) {
+function validateFieldLive(name) {
   const input = document.getElementById(`f-${name}`);
-  if (!input) return true;
+  if (!input) return;
   const result = fieldValidators[name](input.value);
   setFieldError(name, result.message);
-
-  // description also gets the soft duplicate-word warning
   if (name === "description") {
     const warnEl = document.querySelector("[data-warn-description]");
     if (warnEl) warnEl.textContent = result.valid ? duplicateWordWarning(input.value) : "";
   }
-  return result.valid;
 }
-
-// where a validated record goes. Milestone 3 just confirms it; M4 saves + renders it.
-let onValidRecord = (record) => {
-  const status = document.querySelector("[data-form-status]");
-  if (status) status.textContent = `"${record.description}" looks valid.`;
-};
-
-// let later milestones swap in the real save handler without touching the form code
-export function setRecordHandler(fn) { onValidRecord = fn; }
 
 function readForm(form) {
   const data = new FormData(form);
@@ -103,45 +186,61 @@ function readForm(form) {
 function resetForm(form) {
   form.reset();
   form.querySelector("[data-edit-id]").value = "";
-  ["description", "amount", "date", "category"].forEach((n) => setFieldError(n, ""));
+  FIELDS.forEach((n) => setFieldError(n, ""));
   const warnEl = document.querySelector("[data-warn-description]");
   if (warnEl) warnEl.textContent = "";
   const mode = document.querySelector("[data-form-mode]");
   if (mode) mode.textContent = "Adding a new transaction.";
 }
 
+function startEdit(id) {
+  const rec = state.getRecord(id);
+  if (!rec) return;
+  const form = document.getElementById("txn-form");
+  form.querySelector("[data-edit-id]").value = rec.id;
+  document.getElementById("f-description").value = rec.description;
+  document.getElementById("f-amount").value = rec.amount;
+  document.getElementById("f-category").value = rec.category;
+  document.getElementById("f-date").value = rec.date;
+  const mode = document.querySelector("[data-form-mode]");
+  if (mode) mode.textContent = `Editing "${rec.description}".`;
+  showView("add");
+  history.replaceState(null, "", "#add");
+}
+
 function initForm() {
   const form = document.getElementById("txn-form");
   if (!form) return;
 
-  // validate each field as the user leaves it
-  ["description", "amount", "date", "category"].forEach((name) => {
-    const input = document.getElementById(`f-${name}`);
-    if (input) input.addEventListener("blur", () => validateField(name));
+  FIELDS.forEach((name) => {
+    document.getElementById(`f-${name}`)?.addEventListener("blur", () => validateFieldLive(name));
   });
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const record = readForm(form);
     const { valid, errors } = validateRecord(record);
-
-    // paint every field's state (clear the good ones, show the bad ones)
-    ["description", "amount", "date", "category"].forEach((name) => {
-      setFieldError(name, errors[name] || "");
-    });
+    FIELDS.forEach((name) => setFieldError(name, errors[name] || ""));
     const warnEl = document.querySelector("[data-warn-description]");
     if (warnEl) warnEl.textContent = duplicateWordWarning(record.description);
 
+    const status = document.querySelector("[data-form-status]");
     if (!valid) {
       const firstBad = Object.keys(errors)[0];
       document.getElementById(`f-${firstBad}`)?.focus();
-      const status = document.querySelector("[data-form-status]");
       if (status) status.textContent = "Please fix the highlighted fields.";
       return;
     }
 
-    onValidRecord(record);
+    if (record.id) {
+      state.updateRecord(record.id, record);
+      if (status) status.textContent = "Transaction updated.";
+    } else {
+      const rec = state.addRecord(record);
+      if (status) status.textContent = `Added "${rec.description}".`;
+    }
     resetForm(form);
+    renderRecords();
   });
 
   form.querySelector("[data-form-reset]")?.addEventListener("click", () => {
@@ -151,11 +250,95 @@ function initForm() {
   });
 }
 
+/* ------------------------------------------------------------------ records interactions */
+
+function announceRow(message) {
+  const el = document.querySelector("[data-row-status]");
+  if (el) el.textContent = message;
+}
+
+function initRecords() {
+  // delegate edit / delete clicks
+  document.querySelector("[data-records]")?.addEventListener("click", (e) => {
+    const editBtn = e.target.closest("[data-edit]");
+    const delBtn = e.target.closest("[data-delete]");
+    if (editBtn) { startEdit(editBtn.dataset.edit); return; }
+    if (delBtn) {
+      const rec = state.getRecord(delBtn.dataset.delete);
+      if (rec && confirm(`Delete "${rec.description}"? This can't be undone.`)) {
+        state.deleteRecord(rec.id);
+        renderRecords();
+        announceRow(`Deleted "${rec.description}".`);
+      }
+    }
+  });
+
+  // sortable column headers
+  document.querySelector("[data-records]")?.addEventListener("click", (e) => {
+    const sortBtn = e.target.closest("[data-sort]");
+    if (!sortBtn) return;
+    setSort(sortBtn.dataset.sort);
+  });
+
+  // toolbar controls
+  document.getElementById("search")?.addEventListener("input", renderRecords);
+  document.getElementById("search-ci")?.addEventListener("change", renderRecords);
+  document.getElementById("sort-by")?.addEventListener("change", (e) => {
+    sort.key = e.target.value;
+    renderRecords();
+  });
+  document.querySelector("[data-sort-dir]")?.addEventListener("click", () => {
+    sort.dir = sort.dir === "asc" ? "desc" : "asc";
+    syncSortControls();
+    renderRecords();
+  });
+
+  // load the bundled sample data
+  document.querySelector("[data-load-seed]")?.addEventListener("click", loadSeed);
+}
+
+function setSort(key) {
+  if (sort.key === key) sort.dir = sort.dir === "asc" ? "desc" : "asc";
+  else { sort.key = key; sort.dir = key === "description" ? "asc" : "desc"; }
+  syncSortControls();
+  renderRecords();
+}
+
+function syncSortControls() {
+  const select = document.getElementById("sort-by");
+  if (select) select.value = sort.key;
+  const dirBtn = document.querySelector("[data-sort-dir]");
+  if (dirBtn) {
+    dirBtn.textContent = sort.dir === "asc" ? "↑" : "↓";
+    dirBtn.setAttribute("aria-label", `Sort direction: ${sort.dir === "asc" ? "ascending" : "descending"}`);
+  }
+}
+
+async function loadSeed() {
+  const status = document.querySelector("[data-row-status]");
+  try {
+    const res = await fetch("seed.json");
+    if (!res.ok) throw new Error("could not load seed.json");
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : data.records || [];
+    if (state.getRecords().length && !confirm("Replace the current records with the sample data?")) return;
+    state.replaceAll(list);
+    renderRecords();
+    announceRow(`Loaded ${list.length} sample records.`);
+  } catch (err) {
+    if (status) status.textContent = "Sorry, the sample data couldn't be loaded.";
+  }
+}
+
 /* ------------------------------------------------------------------ boot */
 
 function init() {
+  state.init();
   initNav();
   initForm();
+  initRecords();
+  syncSortControls();
+  renderRecords();
 }
 
 if (document.readyState === "loading") {

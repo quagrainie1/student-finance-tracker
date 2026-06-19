@@ -31,6 +31,8 @@
       validateDescription, validateAmount, validateDate, validateCategory,
       duplicateWordWarning, validateRecord, collapseSpaces, patterns,
     } from "./scripts/validators.js";
+    import { compileRegex, highlight, recordMatches } from "./scripts/search.js";
+    import { validateImport } from "./scripts/storage.js";
 
     const results = [];
     function check(group, name, condition) {
@@ -87,6 +89,38 @@
       const { valid, errors } = validateRecord({ description: " x ", amount: "x", category: "1", date: "nope" });
       return !valid && errors.description && errors.amount && errors.category && errors.date;
     })());
+
+    /* ---- search compiler + highlight ---- */
+    check("Search", "compiles a valid pattern", compileRegex("(coffee|tea)", "i") instanceof RegExp);
+    check("Search", "returns null for empty input", compileRegex("", "i") === null);
+    check("Search", "swallows a broken pattern", compileRegex("(", "i") === null);
+    check("Search", "wraps matches in <mark>",
+      highlight("Coffee with friends", compileRegex("coffee", "i")) === "<mark>Coffee</mark> with friends");
+    check("Search", "highlights every match, not just the first",
+      highlight("tea or tea", compileRegex("tea", "i")) === "<mark>tea</mark> or <mark>tea</mark>");
+    check("Search", "escapes angle brackets so output is safe",
+      !highlight("<b>hi</b>", compileRegex("hi", "i")).includes("<b>"));
+    check("Search", "cents pattern matches an amount", (() => {
+      const re = compileRegex("\\.\\d{2}\\b", "i");
+      return recordMatches({ description: "Bus pass", category: "Transport", amount: 45.5, date: "2025-09-20" }, re);
+    })());
+    check("Search", "empty pattern matches everything",
+      recordMatches({ description: "x", category: "Food", amount: 1, date: "2025-01-01" }, null));
+
+    /* ---- import validation ---- */
+    check("Import", "accepts a clean array", validateImport([
+      { id: "txn_0001", description: "Bus", amount: 45, category: "Transport", date: "2025-09-20" }
+    ]).valid);
+    check("Import", "accepts an object wrapping records", validateImport({
+      records: [{ description: "Bus", amount: 45, category: "Transport", date: "2025-09-20" }]
+    }).valid);
+    check("Import", "rejects a non-array", !validateImport({ foo: 1 }).valid);
+    check("Import", "rejects a bad amount", !validateImport([
+      { description: "Bus", amount: "lots", category: "Transport", date: "2025-09-20" }
+    ]).valid);
+    check("Import", "rejects a bad date", !validateImport([
+      { description: "Bus", amount: 45, category: "Transport", date: "not-a-date" }
+    ]).valid);
 
     /* ---- render ---- */
     const groups = {};

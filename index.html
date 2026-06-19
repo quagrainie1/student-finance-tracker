@@ -96,11 +96,15 @@
         </div>
       </div>
 
-      <p class="result-count" data-result-count role="status" aria-live="polite"></p>
+      <div class="records-actions">
+        <button type="button" class="secondary" data-load-seed>Load sample data</button>
+        <p class="result-count" data-result-count role="status" aria-live="polite"></p>
+      </div>
 
-      <!-- table for tablet/desktop, cards for phones; filled by JS in M4 -->
+      <!-- one accessible table; CSS turns it into stacked cards on phones -->
       <div class="records-region" data-records></div>
-      <p class="empty-state" data-empty hidden>No records yet. Add one from the Add / Edit tab.</p>
+      <p class="empty-state" data-empty hidden>No records yet. Add one from the Add / Edit tab, or load the sample data.</p>
+      <p class="row-status sr-only" data-row-status role="status" aria-live="polite"></p>
     </section>
 
     <!-- ADD / EDIT -->

@@ -107,3 +107,93 @@ label { font-weight: 600; display: block; margin-bottom: 0.25rem; }
 .form-mode { color: var(--text-soft); font-weight: 600; }
 .form-actions { display: flex; gap: 0.6rem; margin-top: 0.5rem; }
 .form-status { margin-top: 0.75rem; min-height: 1.2em; font-weight: 600; }
+
+/* ---------- records: actions row + search highlight ---------- */
+.records-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.records-actions .result-count { margin: 0; }
+
+mark {
+  background: var(--amber-soft);
+  color: var(--ink);
+  padding: 0 0.1em;
+  border-radius: 3px;
+  font-weight: 700;
+}
+
+.row-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.row-actions button { padding: 0.35rem 0.7rem; }
+.th-sort {
+  background: none;
+  border: none;
+  color: var(--ink);
+  padding: 0.2rem 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+.th-sort:hover { background: none; text-decoration: underline; }
+
+/* ---------- records table (tablet + desktop) ---------- */
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.records-table th,
+.records-table td {
+  text-align: left;
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.records-table thead th {
+  background: var(--surface-2);
+  border-bottom: 2px solid var(--ink);
+}
+.records-table tbody tr { transition: background 0.12s ease; }
+.records-table tbody tr:hover { background: var(--cream-deep); }
+.records-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- cards on small screens ----------
+   Same table markup, but below the tablet breakpoint each row becomes a card
+   and each cell shows its column name from the data-label attribute. */
+@media (max-width: 767px) {
+  .records-table thead { position: absolute; left: -9999px; }  /* hide header visually, keep for AT */
+  .records-table,
+  .records-table tbody,
+  .records-table tr,
+  .records-table td { display: block; width: 100%; }
+  .records-table { border: none; background: none; }
+  .records-table tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 0.85rem;
+    padding: 0.35rem 0.6rem;
+  }
+  .records-table td {
+    border-bottom: 1px dashed var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.2rem;
+  }
+  .records-table td:last-child { border-bottom: none; }
+  .records-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: var(--text-soft);
+  }
+  .records-table td.row-actions { justify-content: flex-start; }
+  .records-table td.row-actions::before { content: ""; }
+}
