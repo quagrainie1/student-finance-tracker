@@ -22,9 +22,16 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <p class="brand"><span aria-hidden="true">₵</span> Finance Tracker</p>
-      <div class="header-right">
-        <nav class="main-nav" aria-label="Primary">
+      <div class="brand-row">
+        <p class="brand"><span aria-hidden="true">₵</span> Finance Tracker</p>
+        <button type="button" class="nav-toggle" data-nav-toggle
+                aria-expanded="false" aria-controls="primary-nav" aria-label="Menu">
+          <span class="nav-toggle-bars" aria-hidden="true"></span>
+          <span class="nav-toggle-text">Menu</span>
+        </button>
+      </div>
+      <div class="header-right" data-header-right>
+        <nav id="primary-nav" class="main-nav" aria-label="Primary">
           <ul>
             <li><a href="#about" data-view="about">About</a></li>
             <li><a href="#dashboard" data-view="dashboard" aria-current="page">Dashboard</a></li>

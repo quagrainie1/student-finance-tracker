@@ -20,6 +20,12 @@
   padding-top: 0.75rem;
   padding-bottom: 0.75rem;
 }
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
 .brand {
   margin: 0;
   font-size: 1.35rem;
@@ -27,11 +33,48 @@
   letter-spacing: -0.01em;
   color: var(--ink);
 }
-.header-right {
-  display: flex;
+
+/* hamburger — only shows below the tablet breakpoint */
+.nav-toggle {
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  gap: 0.45rem;
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 0.4rem 0.7rem;
+  font-weight: 700;
+}
+.nav-toggle-bars,
+.nav-toggle-bars::before,
+.nav-toggle-bars::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: var(--ink);
+  position: relative;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.nav-toggle-bars::before { position: absolute; top: -6px; }
+.nav-toggle-bars::after  { position: absolute; top: 6px; }
+/* when the menu is open, morph the bars into an X */
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars { background: transparent; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars::before { transform: translateY(6px) rotate(45deg); }
+.nav-toggle[aria-expanded="true"] .nav-toggle-bars::after  { transform: translateY(-6px) rotate(-45deg); }
+
+/* collapsed by default on mobile; the .open class drops it down */
+.header-right {
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 100%;
+}
+.header-right.open { display: flex; animation: nav-drop 0.18s ease; }
+@keyframes nav-drop {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
 }
 /* the header bar is amber in both themes, so pin the toggle to black-on-white for contrast */
 .theme-toggle {
@@ -48,13 +91,12 @@
   margin: 0;
   padding: 0;
   display: flex;
-  gap: 0.35rem;
-  overflow-x: auto;          /* scroll sideways if it's tight on a small phone */
-  -webkit-overflow-scrolling: touch;
+  flex-direction: column;   /* stacked links inside the dropdown on mobile */
+  gap: 0.25rem;
 }
 .main-nav a {
   display: block;
-  padding: 0.5rem 0.8rem;
+  padding: 0.55rem 0.8rem;
   border-radius: var(--radius-sm);
   color: var(--ink);
   text-decoration: none;
@@ -117,13 +159,26 @@ main:focus { outline: none; }   /* it's a focus target, but we don't want a ring
   .wrap { padding: 0 1.15rem; }
 }
 
-/* ~768px tablet: header goes to a row, dashboard stats sit side by side */
+/* ~768px tablet: nav becomes a normal bar, no hamburger */
 @media (min-width: 768px) {
   .header-inner {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
   }
+  .brand-row { width: auto; }
+  .nav-toggle { display: none; }
+  /* always-visible row, regardless of the mobile open/closed state */
+  .header-right,
+  .header-right.open {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    width: auto;
+    animation: none;
+  }
+  .main-nav ul { flex-direction: row; gap: 0.35rem; flex-wrap: wrap; }
   .stat-grid { grid-template-columns: repeat(3, 1fr); }
   .records-toolbar {
     flex-direction: row;

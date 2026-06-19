@@ -28,14 +28,46 @@ function showView(id, focusHeading = true) {
   if (heading && focusHeading) { heading.setAttribute("tabindex", "-1"); heading.focus(); }
 }
 
+function setNav(open) {
+  const right = document.querySelector("[data-header-right]");
+  const btn = document.querySelector("[data-nav-toggle]");
+  if (!right || !btn) return;
+  right.classList.toggle("open", open);
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+function navIsOpen() {
+  return document.querySelector("[data-header-right]")?.classList.contains("open");
+}
+
 function initNav() {
   document.querySelectorAll("a[data-view]").forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
       history.replaceState(null, "", `#${link.dataset.view}`);
       showView(link.dataset.view);
+      setNav(false);   // collapse the mobile menu after picking a section
     });
   });
+
+  // hamburger
+  document.querySelector("[data-nav-toggle]")?.addEventListener("click", () => {
+    setNav(!navIsOpen());
+  });
+
+  // Escape closes the menu and puts focus back on the button
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && navIsOpen()) {
+      setNav(false);
+      document.querySelector("[data-nav-toggle]")?.focus();
+    }
+  });
+
+  // tapping outside the open menu closes it
+  document.addEventListener("click", (e) => {
+    if (navIsOpen() && !e.target.closest(".site-header")) setNav(false);
+  });
+
   const startId = location.hash.replace("#", "");
   showView(VIEWS.includes(startId) ? startId : "dashboard", false);
 }
