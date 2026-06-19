@@ -141,8 +141,3 @@ currency is just a display conversion using the manual rates.
 `seed.json` has 12 records on purpose-built edge cases: a four-figure amount, a sub-dollar amount,
 whole numbers and amounts with cents, a leap-day date (2024-02-29), the first and last day of a
 year, an accented description, and one with a repeated word.
-
-## Milestones
-
-The commit history follows the seven milestones from the brief (M1 spec → M7 polish), one commit
-per milestone.
