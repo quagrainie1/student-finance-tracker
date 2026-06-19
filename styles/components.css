@@ -92,3 +92,18 @@ label { font-weight: 600; display: block; margin-bottom: 0.25rem; }
 }
 
 .contact-list { padding-left: 1.1rem; }
+
+/* ---------- transaction form ---------- */
+.txn-form {
+  max-width: 32rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+.field { margin-bottom: 1rem; }
+.field-warn { font-size: 0.9rem; color: #8a5a00; margin: 0.2rem 0 0; min-height: 1.1em; }
+.form-mode { color: var(--text-soft); font-weight: 600; }
+.form-actions { display: flex; gap: 0.6rem; margin-top: 0.5rem; }
+.form-status { margin-top: 0.75rem; min-height: 1.2em; font-weight: 600; }

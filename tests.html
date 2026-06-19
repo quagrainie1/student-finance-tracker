@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tests · Student Finance Tracker</title>
+  <link rel="stylesheet" href="styles/base.css">
+  <style>
+    /* small, self-contained styling just for the test report */
+    body { padding: 1.5rem; max-width: 760px; margin: 0 auto; }
+    .summary { font-size: 1.2rem; font-weight: 800; padding: 0.75rem 1rem; border-radius: 12px; }
+    .summary.ok { background: #d8f0d8; color: #1d5d1d; }
+    .summary.bad { background: #f6d6d3; color: #8f1e17; }
+    ul.results { list-style: none; padding: 0; }
+    ul.results li { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); display: flex; gap: 0.6rem; }
+    .tag { font-weight: 800; }
+    .pass .tag { color: #1d5d1d; }
+    .fail .tag { color: #b3261e; }
+    .group { margin-top: 1.5rem; font-size: 1.05rem; }
+  </style>
+</head>
+<body>
+  <h1>Test report</h1>
+  <p>Small assertions for the validators and the search compiler. Open this through a local
+     server (<code>python3 -m http.server</code>) so the ES modules load.</p>
+  <div id="summary" class="summary">Running…</div>
+  <div id="report"></div>
+
+  <script type="module">
+    import {
+      validateDescription, validateAmount, validateDate, validateCategory,
+      duplicateWordWarning, validateRecord, collapseSpaces, patterns,
+    } from "./scripts/validators.js";
+
+    const results = [];
+    function check(group, name, condition) {
+      results.push({ group, name, pass: !!condition });
+    }
+    // assert a validator returns the expected validity
+    function expectValid(group, fn, value, shouldBeValid) {
+      const r = fn(value);
+      check(group, `${shouldBeValid ? "accepts" : "rejects"} ${JSON.stringify(value)}`,
+            r.valid === shouldBeValid);
+    }
+
+    /* ---- description ---- */
+    expectValid("Description", validateDescription, "Lunch at cafeteria", true);
+    expectValid("Description", validateDescription, " leading space", false);
+    expectValid("Description", validateDescription, "trailing space ", false);
+    expectValid("Description", validateDescription, "", false);
+    check("Description", "collapses double spaces", collapseSpaces("a  b   c") === "a b c");
+
+    /* ---- amount ---- */
+    expectValid("Amount", validateAmount, "12", true);
+    expectValid("Amount", validateAmount, "12.50", true);
+    expectValid("Amount", validateAmount, "0.99", true);
+    expectValid("Amount", validateAmount, "12.345", false);
+    expectValid("Amount", validateAmount, "007", false);
+    expectValid("Amount", validateAmount, "-5", false);
+    expectValid("Amount", validateAmount, "0", false);     // must be > 0
+    expectValid("Amount", validateAmount, "abc", false);
+
+    /* ---- date ---- */
+    expectValid("Date", validateDate, "2025-09-29", true);
+    expectValid("Date", validateDate, "2025-13-01", false); // no month 13
+    expectValid("Date", validateDate, "2025-02-30", false); // not a real day
+    expectValid("Date", validateDate, "2025-9-9", false);   // needs zero padding
+    expectValid("Date", validateDate, "2024-02-29", true);  // leap year is real
+
+    /* ---- category ---- */
+    expectValid("Category", validateCategory, "Food", true);
+    expectValid("Category", validateCategory, "Eating Out", true);
+    expectValid("Category", validateCategory, "Day-to-Day", true);
+    expectValid("Category", validateCategory, "Food123", false);
+    expectValid("Category", validateCategory, "Food  Court", false); // double space
+
+    /* ---- advanced: duplicate word back-reference ---- */
+    check("Duplicate word", "flags 'lunch lunch'", duplicateWordWarning("lunch lunch") !== "");
+    check("Duplicate word", "flags 'The the bus'", duplicateWordWarning("The the bus") !== "");
+    check("Duplicate word", "ignores 'lunch at cafe'", duplicateWordWarning("lunch at cafe") === "");
+    check("Duplicate word", "pattern is in the catalogue", patterns.duplicateWord instanceof RegExp);
+
+    /* ---- whole record ---- */
+    check("Record", "valid record passes",
+      validateRecord({ description: "Bus pass", amount: "45.00", category: "Transport", date: "2025-09-20" }).valid);
+    check("Record", "bad record reports the right fields", (() => {
+      const { valid, errors } = validateRecord({ description: " x ", amount: "x", category: "1", date: "nope" });
+      return !valid && errors.description && errors.amount && errors.category && errors.date;
+    })());
+
+    /* ---- render ---- */
+    const groups = {};
+    for (const r of results) (groups[r.group] ||= []).push(r);
+    const report = document.getElementById("report");
+    let passed = 0;
+    for (const [group, items] of Object.entries(groups)) {
+      const h = document.createElement("h2");
+      h.className = "group";
+      h.textContent = group;
+      report.appendChild(h);
+      const ul = document.createElement("ul");
+      ul.className = "results";
+      for (const item of items) {
+        if (item.pass) passed++;
+        const li = document.createElement("li");
+        li.className = item.pass ? "pass" : "fail";
+        li.innerHTML = `<span class="tag">${item.pass ? "PASS" : "FAIL"}</span> <span>${item.name}</span>`;
+        ul.appendChild(li);
+      }
+      report.appendChild(ul);
+    }
+
+    const summary = document.getElementById("summary");
+    const total = results.length;
+    summary.textContent = `${passed} / ${total} assertions passed`;
+    summary.className = "summary " + (passed === total ? "ok" : "bad");
+  </script>
+</body>
+</html>

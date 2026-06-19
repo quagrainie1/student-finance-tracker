@@ -103,10 +103,63 @@
       <p class="empty-state" data-empty hidden>No records yet. Add one from the Add / Edit tab.</p>
     </section>
 
-    <!-- ADD / EDIT (form built in M3) -->
+    <!-- ADD / EDIT -->
     <section id="add" class="view" aria-labelledby="add-h" hidden>
       <h2 id="add-h">Add / Edit transaction</h2>
-      <p data-form-placeholder>The transaction form is added in milestone 3.</p>
+      <p class="form-mode" data-form-mode>Adding a new transaction.</p>
+
+      <form id="txn-form" class="txn-form" novalidate>
+        <input type="hidden" name="id" data-edit-id value="">
+
+        <div class="field">
+          <label for="f-description">Description</label>
+          <input type="text" id="f-description" name="description" maxlength="80"
+                 autocomplete="off" aria-describedby="f-description-hint f-description-error">
+          <p id="f-description-hint" class="field-hint">What did you spend on? e.g. Lunch at cafeteria</p>
+          <p id="f-description-error" class="field-error" role="alert"></p>
+          <p class="field-warn" data-warn-description aria-live="polite"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-amount">Amount</label>
+          <input type="text" id="f-amount" name="amount" inputmode="decimal"
+                 autocomplete="off" aria-describedby="f-amount-hint f-amount-error">
+          <p id="f-amount-hint" class="field-hint">A number like 12 or 12.50, in your base currency.</p>
+          <p id="f-amount-error" class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-category">Category</label>
+          <input type="text" id="f-category" name="category" list="category-options"
+                 autocomplete="off" aria-describedby="f-category-hint f-category-error">
+          <datalist id="category-options" data-category-options>
+            <option value="Food"></option>
+            <option value="Books"></option>
+            <option value="Transport"></option>
+            <option value="Entertainment"></option>
+            <option value="Fees"></option>
+            <option value="Other"></option>
+          </datalist>
+          <p id="f-category-hint" class="field-hint">Pick one or type your own.</p>
+          <p id="f-category-error" class="field-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-date">Date</label>
+          <input type="text" id="f-date" name="date" inputmode="numeric"
+                 placeholder="YYYY-MM-DD" autocomplete="off"
+                 aria-describedby="f-date-hint f-date-error">
+          <p id="f-date-hint" class="field-hint">Format YYYY-MM-DD, e.g. 2025-09-29</p>
+          <p id="f-date-error" class="field-error" role="alert"></p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit">Save transaction</button>
+          <button type="button" class="secondary" data-form-reset>Clear</button>
+        </div>
+
+        <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+      </form>
     </section>
 
     <!-- SETTINGS (built in M6) -->
@@ -125,5 +178,7 @@
       </p>
     </div>
   </footer>
+
+  <script type="module" src="scripts/app.js"></script>
 </body>
 </html>
