@@ -126,6 +126,58 @@ label { font-weight: 600; display: block; margin-bottom: 0.25rem; }
 
 .contact-list { padding-left: 1.1rem; }
 
+/* ---------- settings panels ---------- */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1.1rem;
+}
+.panel h3 { margin-top: 0; }
+.settings-status { min-height: 1.2em; font-weight: 600; }
+
+.chip-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0 0 1rem; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--cream-deep);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.25rem 0.35rem 0.25rem 0.75rem;
+  font-weight: 600;
+}
+.chip-remove {
+  border: none;
+  background: var(--ink);
+  color: var(--white);
+  border-radius: 999px;
+  width: 1.5rem; height: 1.5rem;
+  padding: 0;
+  line-height: 1;
+  font-size: 1rem;
+}
+
+.inline-form { display: flex; align-items: flex-end; gap: 0.6rem; flex-wrap: wrap; }
+.inline-form .field { margin-bottom: 0; flex: 1; min-width: 12rem; }
+
+.currency-form { display: grid; gap: 1rem; max-width: 30rem; }
+.rate-row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.8rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem 0.75rem;
+}
+.rate-row legend { font-weight: 700; padding: 0 0.3rem; }
+
+.data-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.data-actions .btn { display: inline-block; }
+.import-report { min-height: 1.2em; margin-top: 0.6rem; font-weight: 600; }
+
 /* ---------- transaction form ---------- */
 .txn-form {
   max-width: 32rem;

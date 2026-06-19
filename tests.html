@@ -34,6 +34,7 @@
     import { compileRegex, highlight, recordMatches } from "./scripts/search.js";
     import { validateImport } from "./scripts/storage.js";
     import { summary, topCategory, lastNDays, monthTotal, capStatus } from "./scripts/stats.js";
+    import { convertFromBase, formatFromBase } from "./scripts/currency.js";
 
     const results = [];
     function check(group, name, condition) {
@@ -141,6 +142,12 @@
     check("Cap", "no cap when zero", capStatus(55, 0).state === "none");
     check("Cap", "under budget is polite", (() => { const c = capStatus(55, 100); return c.state === "under" && c.urgent === false; })());
     check("Cap", "over budget is assertive", (() => { const c = capStatus(120, 100); return c.state === "over" && c.urgent === true; })());
+
+    /* ---- currency ---- */
+    const curSettings = { baseCurrency: "USD", displayCurrency: "GHS", rates: { USD: 1, EUR: 0.92, GHS: 11.8 } };
+    check("Currency", "converts base to GHS using the rate", convertFromBase(10, "GHS", curSettings) === 118);
+    check("Currency", "base converts to itself", convertFromBase(10, "USD", curSettings) === 10);
+    check("Currency", "formats in the display currency", formatFromBase(10, curSettings).includes("118"));
 
     /* ---- render ---- */
     const groups = {};

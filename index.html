@@ -177,10 +177,71 @@
       </form>
     </section>
 
-    <!-- SETTINGS (built in M6) -->
+    <!-- SETTINGS -->
     <section id="settings" class="view" aria-labelledby="settings-h" hidden>
       <h2 id="settings-h">Settings</h2>
-      <p data-settings-placeholder>Categories, currency, cap and import/export are added in milestone 6.</p>
+      <p class="settings-status" data-settings-status role="status" aria-live="polite"></p>
+
+      <!-- categories -->
+      <section class="panel" aria-labelledby="cat-h">
+        <h3 id="cat-h">Categories</h3>
+        <ul class="chip-list" data-category-list></ul>
+        <form class="inline-form" data-add-category>
+          <div class="field">
+            <label for="new-category">Add a category</label>
+            <input type="text" id="new-category" name="category" autocomplete="off"
+                   aria-describedby="new-category-error">
+            <p id="new-category-error" class="field-error" role="alert"></p>
+          </div>
+          <button type="submit">Add</button>
+        </form>
+      </section>
+
+      <!-- currency -->
+      <section class="panel" aria-labelledby="cur-h">
+        <h3 id="cur-h">Currency</h3>
+        <p class="field-hint">Rates are manual: how much of each currency equals 1 of your base.</p>
+        <form class="currency-form" data-currency-form>
+          <div class="field">
+            <label for="base-currency">Base currency</label>
+            <input type="text" id="base-currency" name="base" maxlength="3" autocomplete="off"
+                   aria-describedby="currency-error">
+          </div>
+          <fieldset class="rate-row">
+            <legend>Other currency 1</legend>
+            <label for="cur2-code">Code</label>
+            <input type="text" id="cur2-code" name="code2" maxlength="3" autocomplete="off">
+            <label for="cur2-rate">Rate (per 1 base)</label>
+            <input type="text" id="cur2-rate" name="rate2" inputmode="decimal" autocomplete="off">
+          </fieldset>
+          <fieldset class="rate-row">
+            <legend>Other currency 2</legend>
+            <label for="cur3-code">Code</label>
+            <input type="text" id="cur3-code" name="code3" maxlength="3" autocomplete="off">
+            <label for="cur3-rate">Rate (per 1 base)</label>
+            <input type="text" id="cur3-rate" name="rate3" inputmode="decimal" autocomplete="off">
+          </fieldset>
+          <div class="field">
+            <label for="display-currency">Show amounts in</label>
+            <select id="display-currency" name="display"></select>
+          </div>
+          <p id="currency-error" class="field-error" role="alert"></p>
+          <button type="submit">Save currency settings</button>
+        </form>
+      </section>
+
+      <!-- data: import / export / reset -->
+      <section class="panel" aria-labelledby="data-h">
+        <h3 id="data-h">Data</h3>
+        <div class="data-actions">
+          <button type="button" data-export-json>Export JSON</button>
+          <button type="button" data-export-csv class="secondary">Export CSV</button>
+          <label class="btn secondary" for="import-file">Import JSON</label>
+          <input type="file" id="import-file" accept="application/json,.json" class="sr-only" data-import-file>
+          <button type="button" class="danger" data-clear-all>Delete all records</button>
+        </div>
+        <p class="import-report" data-import-report role="status" aria-live="polite"></p>
+      </section>
     </section>
 
   </main>

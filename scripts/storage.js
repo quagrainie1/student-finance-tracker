@@ -9,6 +9,7 @@ const SETTINGS_KEY = "sft:settings";
 
 export const DEFAULT_SETTINGS = {
   baseCurrency: "USD",
+  displayCurrency: "USD",
   rates: { USD: 1, EUR: 0.92, GHS: 11.8 },
   categories: ["Food", "Books", "Transport", "Entertainment", "Fees", "Other"],
   monthlyCap: 0,
